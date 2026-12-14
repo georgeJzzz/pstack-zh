@@ -16,7 +16,7 @@ disable-model-invocation: true
 
 1. 明确每个候选执行器要产出的成果。
 2. 制定评分标准，列出 3 至 6 项可具体评判的条件，说明*本任务*怎样才算成功。这是阶段 D 选择者的工具。候选执行器只看到任务。
-3. 选择执行器。使用 `~/.cursor/rules/pstack-models.mdc` 中的 `arena runners` 行。如果规则或该行不存在，默认分别使用一个 `claude-opus-5-5-xhigh` 和一个 `grok-4.7-xhigh-fast`。此行中的 `auto` 或 `inherit-parent` 代表父模型，因此为该条目省略 `model`。如果 Task 工具拒绝某个配置条目，用该模型家族的默认模型执行该席位，并说明情况。家族按前缀划分：`claude-*` 为一组，`grok-*`、`cursor-grok-*` 和 `composer-*` 为另一组。被拒绝的 `composer-*` 条目使用 `grok-4.7-xhigh-fast`。如果家族没有默认模型，或 Task 工具也拒绝默认模型，从错误信息中选择同家族最接近的有效标识；若没有，则取消该席位并说明。如果取消后不足两个执行器，补充到两个；若原配置只有一项，则补充到一个。新增执行器使用某个剩余执行器的模型；若没有剩余执行器，省略 `model`，使用父模型，并说明情况。竞技场覆盖多个设计方向时可增加执行器。如果工作主要受生成量限制、而非依赖判断差异，可让同一模型运行 N 次。按照 **poteto-mode** 技能的子代理部分，为每个子代理选择适合任务的推理级别，以及快速或标准速度。
+3. 从 `~/.cursor/rules/pstack-models.mdc` 的 `arena runners` 行选执行者，默认使用 `claude-fable-5-2-high`、`claude-opus-5-5-high-fast` 和 `gemini-4-neon-xhigh`。`auto` 或 `inherit-parent` 表示父模型，省略 `model` 并启动 `generalPurpose`。若 Task 拒绝标识，换用同系列最近的有效标识或撤掉该席，至少保留两人并说明。去掉开头的 `cursor-` 后，按最长前缀匹配系列，依次考虑 `claude-fable-*`、`claude-*`、`gemini-*`，其余取首个连字符前的文本。多个设计方向可增加人数，瓶颈在生成而非判断时可重复使用同一模型。按 **poteto-mode** 子代理章节选择推理级别。
 4. 按 **separate-before-serializing-shared-state** 原则技能，为每个候选执行器分配独立输出位置，优先使用 git worktree，否则使用 `/tmp/arena-<slug>/candidate-<n>/`。
 
 <a id="phase-b-fan-out"></a>
@@ -29,7 +29,7 @@ disable-model-invocation: true
 <a id="phase-c-cross-judge"></a>
 ## 阶段 C：交叉评审
 
-所有阶段 B 候选完成后，从 `~/.cursor/rules/pstack-models.mdc` 的 `arena cross-judge pool` 行中选择一个模型。规则或该行不存在时，从 `claude-opus-5-5-xhigh` 和 `grok-4.7-xhigh-fast` 中选择。启动一个只读评审子代理。评审者不得与父代理属于同一家族，家族定义见阶段 A 第 3 步。按池内顺序，只尝试其他家族的条目。`auto` 或 `inherit-parent` 表示父模型，不能担任评审。默认池中，Claude 父代理选 `grok-4.7-xhigh-fast`；其他家族的父代理先选 `claude-opus-5-5-xhigh`。若 Task 工具拒绝条目，从错误信息中选择同一模型、级别或速度最接近的有效标识；没有则尝试下一项。如果其他家族的配置条目都不能运行，以相同方式尝试默认池中其他家族的条目。如果仍不能运行，跳过评审，在阶段 D 独自选择基础方案，并说明。如果不知道父代理模型，按池内顺序尝试真实模型标识，并说明未执行家族检查。评审者看到评分标准和以路径标识的候选方案，逐项评分，并推荐基础方案、给出理由。评审与阶段 D 中你的阅读并行。候选仍在写入时不要启动评审。
+阶段 B 的所有候选完成后，从 `~/.cursor/rules/pstack-models.mdc` 的 `arena cross-judge pool` 行选一个只读裁判，默认依次为 `claude-opus-5-5-high-fast`、`gemini-4-neon-xhigh`。取第一个与父模型供应商不同的条目，Fable 归 Claude。`auto` 或 `inherit-parent` 表示父模型。若不知道父模型，用第一个实际标识并说明未检查供应商。若 Task 拒绝标识，尝试同系列最近的有效标识，再试下一合适条目，或跳过裁判并说明。你在阶段 D 阅读时，裁判按路径标签逐项评分并推荐基础方案。
 
 <a id="phase-d-pick-a-base"></a>
 ## 阶段 D：选择基础方案

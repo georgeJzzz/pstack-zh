@@ -5,6 +5,17 @@ import { join, resolve, relative } from "node:path";
 import { test } from "node:test";
 import { canonical, sha256, inventory, compare } from "./translation-status.mjs";
 
+import { upstream } from "./upstream.mjs";
+
+test("定位嵌套、平级和指定路径的原版", (t) => {
+  const { source, translation, write } = fixture(t);
+  assert.equal(upstream(translation, ""), resolve(translation, ".."));
+  const sibling = resolve(translation, "../plugins");
+  write(sibling, "pstack/plugin.json", "{}");
+  assert.equal(upstream(translation, ""), sibling);
+  assert.equal(upstream(translation, source), source);
+});
+
 function fixture(t) {
   const tempRoot = resolve(tmpdir());
   const dir = mkdtempSync(join(tempRoot, "pstack-translation-test-"));

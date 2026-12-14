@@ -4,6 +4,7 @@
 // say about them: slash commands, relative links and anchors, the README tables, counts, and model names.
 // Exits 1 when the docs drift from the tree.
 
+import { upstream } from "./upstream.mjs";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,7 +42,7 @@ const principles = skills.filter((name) => name.startsWith("principle-"));
 const commands = skills.filter((name) => !name.startsWith("principle-"));
 const playbooks = names(join(PSTACK, "skills", "poteto-mode", "playbooks"), isMarkdown).map((name) => name.slice(0, -3));
 const agents = names(join(PSTACK, "agents"), isMarkdown).map((name) => name.slice(0, -3));
-const teamKitRoot = existsSync(join(ROOT, "cursor-team-kit")) ? ROOT : join(ROOT, "..");
+const teamKitRoot = upstream(ROOT);
 const teamKit = names(join(teamKitRoot, "cursor-team-kit", "skills"), isSkill);
 const docs = ["README.md", ...names(join(PSTACK, GUIDE), isMarkdown).map((name) => `${GUIDE}/${name}`)];
 const text = new Map(docs.map((doc) => [doc, readFileSync(join(PSTACK, doc), "utf8")]));

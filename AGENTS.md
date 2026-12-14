@@ -1,8 +1,8 @@
 # pstack 中文副本维护约定
 
-- 只修改 `pstack-zh/` 内的内容，不修改上级原仓库的 `pstack/`、`harness/`、市场清单和脚本。
+- 只修改 `pstack-zh/` 内的内容，不修改英文原仓库的 `pstack/`、`harness/`、市场清单和脚本。
 - 开始更新前，读取本目录的 `translation-version.json` 和 `UPDATE.md`。版本记录是翻译基线的唯一依据，不凭聊天记忆或插件版本号猜测。
-- 在原仓库根目录运行 `node pstack-zh/scripts/translation-status.mjs check --json`，再使用 `diff <相对路径>` 查看原文变化。退出码 1 表示发现待更新项，不是脚本故障。
+- 在中文仓库的父目录运行 `node pstack-zh/scripts/translation-status.mjs check --json`，再使用 `diff <相对路径>` 查看原文变化。退出码 1 表示发现待更新项，不是脚本故障。
 - 只处理新增、修改、删除及译文漂移的文件，保持目录一一对应。没有变化的译文沿用。重命名需核对删除和新增路径，避免重复翻译。
 - 翻译说明文字和面向用户的描述，保留命令、参数、配置键、代码、模型标识和机器消费的固定模板标记。测试快照、原始日志、许可证保留原文。
 - 中文源文件位于 `pstack-zh/pstack/`，安装副本位于 `pstack-zh/harness/pstack/`。只运行本目录内的生成器更新安装副本。上游脚本改变时同步必要逻辑，并保留中文适配和 Windows 路径、换行兼容。

@@ -42,7 +42,7 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 
 初次使用？[pstack 指南](./docs/guide/README.md) 带你完成第一个真实任务，涵盖设置、提示词、验证和通宵运行。遇到困难，或不知道该选哪个技能？问 [`/poteto-help`](./skills/poteto-help/SKILL.md)。
 
-其余技能按场景使用，主模式会在需要时替你调用。默认按模型所长分工：功能、重构、缺陷修复、性能和指标优化等代码任务交给 Grok；最难的改动、文字工作和判断交给 Opus 5.5。默认审查组由 Opus 5.5 和 Grok 组成。都可以通过 [`/setup-pstack`](./skills/setup-pstack/SKILL.md) 修改。
+其余技能由主模式按需调用。默认将代码（功能、重构、缺陷修复、性能、指标优化）、文字和判断交给 Opus 5.5，推理级别为 xhigh，所有角色最高为 xhigh。审查组以外，仅在你点名或 Opus 5.5 对同一简报连续两次失败时使用 Fable 5.2。默认审查组为 Fable 5.2、Opus 5.5 和 Gemini 4 Neon。可通过 [`/setup-pstack`](./skills/setup-pstack/SKILL.md) 调整。
 
 <a id="usage"></a>
 ## 用法
@@ -54,7 +54,7 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 <a id="just-use-poteto-mode"></a>
 ### 从 [`/poteto-mode`](./skills/poteto-mode/SKILL.md) 开始
 
-这是主要入口。每当我需要代理做严谨的工程工作时都会用它。它包含 23 份操作手册：
+这是主要入口。每当我需要代理做严谨的工程工作时都会用它。它包含 22 份操作手册：
 
 ```text
 /poteto-mode 这个 PR 有一个隐蔽的 bug，即使空闲时滚动位置也会每 750ms 偏移一次。
@@ -67,7 +67,7 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 ```
 
 <details>
-<summary>全部 23 份操作手册</summary>
+<summary>全部 22 份操作手册</summary>
 
 | 操作手册 | 适用场景 |
 |---|---|
@@ -86,7 +86,6 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 | [跟进 PR](./skills/poteto-mode/playbooks/babysit.md) | 处理冲突、审查讨论和 CI，让单个 PR 或依赖 PR 栈达到可合并状态。 |
 | [交付](./skills/poteto-mode/playbooks/shipping.md) | 独立验证检查通过的 PR 栈，再自底向上合并连续通过验证的部分。默认使用 GitHub，可用时使用 Origin。 |
 | [自主运行](./skills/poteto-mode/playbooks/autonomous-run.md) | 持续推进长任务直到完成。 |
-| [项目协调](./skills/poteto-mode/playbooks/orchestrate.md) | 将跨多天、包含多个依赖 PR 和大量子代理的长期项目交给一个协调会话。 |
 | [autopilot-full](./skills/poteto-mode/playbooks/autopilot-full.md) | 每个独立 PR 由一个负责人推进到合并。并行代理验证每个代码就绪的分支头，补丁后续每次变化都重新检查。 |
 | [autopilot-stack](./skills/poteto-mode/playbooks/autopilot-stack.md) | 与 autopilot-full 相同，但不合并。构建并验证 PR，交给操作者审查和合并；只有存在依赖时才将 PR 叠放在另一 PR 上。 |
 | [接续会话](./skills/poteto-mode/playbooks/session-pickup.md) | 恢复或接手先前代理尚未完成的工作。 |
@@ -112,7 +111,7 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 <a id="skills"></a>
 ## 技能
 
-[`/poteto-mode`](./skills/poteto-mode/SKILL.md) 会在步骤需要时自动调用大部分技能，包括 `how`、`why`、`architect`、`arena`、`swarm`、`interrogate`、`unslop`、`no-comments`、`technical-writing`、`tdd` 和各项原则。需要直接调用时，可参考下表：
+[`/poteto-mode`](./skills/poteto-mode/SKILL.md) 会在步骤需要时自动调用大部分技能，包括 `why`、`architect`、`arena`、`swarm`、`interrogate`、`unslop`、`no-comments`、`technical-writing`、`tdd` 和各项原则。需要直接调用时，可参考下表：
 
 ```text
 /how 我们如何取消运行？查询每个待取消的运行时，是否存在 N+1 问题？
@@ -130,9 +129,10 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 | [`/poteto-mode`](./skills/poteto-mode/SKILL.md) | 所有非简单任务的默认入口。 |
 | [`/poteto-help`](./skills/poteto-help/SKILL.md) | 初次使用 pstack，或不确定应选哪项技能、操作手册或原则。它了解目标、回答问题，并给出可直接输入的提示词。仅在明确输入 `/poteto-help` 时运行。 |
 | [`/in-your-own-words`](./skills/in-your-own-words/SKILL.md) | 希望代理先复述目标和问题再动手。仅在明确输入 `/in-your-own-words` 时运行。 |
-| [`/sharpen`](./skills/sharpen/SKILL.md) | 发送提示词前，想让要求更深入而非更庞杂。补充优秀专业人士会做的事、原始材料、方法与工具，以及外部验证方式。返回改写后的提示词，保留你的选择权，不执行任务。仅在明确输入 `/sharpen` 时运行。 |
+| [`/sharpen`](./skills/sharpen/SKILL.md) | 发送提示词前，想让要求更深入而非更庞杂。补充优秀专业人士会做的事、原始材料、方法与工具，以及外部验证方式。返回改写后的提示词，要求代理用原型验证能通过实验判定的选择，把产品和偏好决定留给你，不执行任务。仅在明确输入 `/sharpen` 时运行。 |
+| [`/reframe`](./skills/reframe/SKILL.md) | 说不清要构建什么时，结合文件和原话区分两三种可能的问题及其迹象，选择最可能的一种。给出 8 到 12 个专业术语，按对实现的影响排序，关联原描述和已核验链接的项目。从两三个相邻领域借用术语，指出类比的局限，再重写描述。只在输入 `/reframe` 时运行。 |
 | [`/how`](./skills/how/SKILL.md) | 想了解子系统如何工作。 |
-| [`/why`](./skills/why/SKILL.md) | 想了解设计原因。运行时发现可用 MCP，并行查询源码管理、问题追踪、长文档、实时聊天、基础设施观测、错误追踪和分析数据仓库等证据。 |
+| [`/why`](./skills/why/SKILL.md) | 查明设计原因。查阅引入及历次变更的提交和 PR 讨论，必要时补查其他来源。引用作者原话，标明推断及记录未回答的问题。 |
 | [`/recall`](./skills/recall/SKILL.md) | 开始或恢复工作时，希望从自己的聊天历史和共享记录重建某主题的近期上下文，得到精简的现状简报。 |
 | [`/ketchup`](./skills/ketchup/SKILL.md) | 想知道自上条消息以来发生了什么。用直白文字和小型图示说明，列全等待你决定的事项，让你只看回复就能作决定，必要时可以写长。 |
 | [`/ketchup-video`](./skills/ketchup-video/SKILL.md) | 想把 `/ketchup` 简报做成带字幕的幻灯短视频，并在下方用文字列出待决事项。 |
@@ -146,6 +146,7 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 | [`/setup-pstack`](./skills/setup-pstack/SKILL.md) | 想为 pstack 各角色选择模型。它会检测可用模型并写入配置规则。 |
 | [`/reflect`](./skills/reflect/SKILL.md) | 长任务完成后，希望将可复用的方法记录为技能修改。 |
 | [`/correct`](./skills/correct/SKILL.md) | 总在纠正代理的同类错误。它从历史中归纳错误类型，按架构、类型、lint 与 CI、测试、最后文档的顺序修复，并维护规则与执行机制的对应表。 |
+| [`/no-prose`](./skills/no-prose/SKILL.md) | 精简代理读取的 Markdown。清点文档、规则和技能，用代码、类型、lint 或测试替代可执行的要求，删除失效文字和未通过盲测消融实验的内容。 |
 | [`/teach`](./skills/teach/SKILL.md) | 想真正理解改动或子系统。结合 how 和 why，用逐步展开的图示串成易懂的解释。 |
 | [`/tdd`](./skills/tdd/SKILL.md) | 修复缺陷且本地测试成本低。先写失败测试，再修复。 |
 | [`/benchmark-checklist`](./skills/benchmark-checklist/SKILL.md) | 跑了基准测试或测出加速、退化，需要在报告或行动前审查限制因素、调优、错误、重复测量及端到端相关性。 |
@@ -157,7 +158,7 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 | [`/maintain-verification-skill`](./skills/maintain-verification-skill/SKILL.md) | 验证技能的功能图谱已与应用不符。先查源码，再实际运行一遍，最多提交一个只含已证实修正的 PR。 |
 | [`/create-formal-verification-skill`](./skills/create-formal-verification-skill/SKILL.md) | 测试难以覆盖会破坏竞态、重试、状态机、解析器或不安全代码的情况。选择合适工具验证一项性质，并生成项目级技能供每次改动后复查。 |
 | [`/maintain-formal-verification-skill`](./skills/maintain-formal-verification-skill/SKILL.md) | 形式化验证覆盖的代码已变化。更新模型、验证程序或性质，使其匹配代码并重新运行，区分验证本身过时与代码缺陷。 |
-| [`/statechart`](./skills/statechart/SKILL.md) | 行为负责人需要看懂实际行为。检查 TLA+ 模型，用 Mermaid 状态图展示用户可见状态，标出违反规则的状态及到达各状态的最短路径。 |
+| [`/statechart`](./skills/statechart/SKILL.md) | 让负责人读懂行为或证明。把 TLA+ 模型或 Lean 4 证明画成图，标出违反规则的状态或尚未证明的缺口。 |
 | [`/unslop`](./skills/unslop/SKILL.md) | 清理文字，去掉 AI 文风。 |
 | [`/bro`](./skills/bro/SKILL.md) | 希望用不含术语的日常语言重述上一条消息。 |
 | [`/technical-writing`](./skills/technical-writing/SKILL.md) | 为文档、RFC、README、PR 描述和提交消息应用分层写作规范：Diátaxis、Google 开发者风格、STE 和 Global English。 |
@@ -168,6 +169,7 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 ### 示例
 
 我通常在任务开始时输入 [`/poteto-mode`](./skills/poteto-mode/SKILL.md)，让它选择操作手册，再按步骤调用其他技能。少数技能也会直接使用。
+
 
 <details>
 <summary>全部示例</summary>
@@ -192,6 +194,7 @@ Claude Code 从仓库根目录的 [`harness/pstack/`](https://github.com/cursor/
 文字清理： 去掉新改动中的 AI 文风，让文字更紧凑。
 回顾经验： /reflect 这次花得太久。记录经验，让下一次不要重蹈覆辙。
 纠正错误： /correct
+精简文字： /no-prose
 决策记录： /show-me-your-work 保留决策记录，方便我回来后审查。
 定制模式： /automate-me
 使用帮助： /poteto-help 审查这个分支该用哪个技能？
@@ -272,7 +275,7 @@ Cursor 已有很好的计划模式，能与 pstack 配合。不过我个人不�
 
 模型也可以配置。输入 [`/setup-pstack`](./skills/setup-pstack/SKILL.md)，它检测可访问的模型，写入一份始终应用的小型规则，将代码、判断、审查组等角色映射到模型。每个技能都会读取它；没有规则时采用合理默认值，所以只需覆盖你在意的角色。
 
-默认值改变后，旧规则仍会固定使用旧默认值。删除对应角色行，或删除整个文件，再运行 `/setup-pstack`。重新运行时会保留模型不同于默认值的角色。
+默认值变化后，旧规则仍会固定旧默认值。重新运行 `/setup-pstack` 会替换识别出的旧默认值，保留其他自定义模型。若要解除未识别的固定设置，先删除对应行或文件。
 
 <a id="automations"></a>
 ## 自动化

@@ -10,7 +10,7 @@ pstack 技能使用 Cursor 的名称。在 Claude Code 中，每个会话先读�
 | --- | --- |
 | `Task` | `Agent` |
 | `AskQuestion` | `AskUserQuestion`。`-p` 模式下没有此工具，改用普通文本提问。 |
-| 创建待办清单（todolist） | 会话提供 `TodoWrite` 时使用它，否则在回复中维护清单，并在每个阶段更新。 |
+| 创建待办清单或将步骤复制到 todolist 工具 | 会话提供 `TodoWrite` 时使用它，否则在回复中维护清单，并在每个阶段更新。 |
 | 调用其他 pstack 技能（Run another pstack skill，`/name` 或“**name** 技能”） | 用 `Read` 读取 `<pstack>/skills/<name>/SKILL.md` 并遵循其中的指令。`Skill` 工具拒绝调用大多数 pstack 技能。让用户输入命令时，写成 `/pstack:<name>`。 |
 | `Grep`、`Glob` | 会话没有 `Grep` 或 `Glob` 时，通过 `Bash` 运行 `rg`。 |
 
@@ -21,6 +21,7 @@ pstack 技能使用 Cursor 的名称。在 Claude Code 中，每个会话先读�
 | --- | --- |
 | `subagent_type: generalPurpose` | `subagent_type: "general-purpose"` |
 | `poteto-agent`、`comment-sicko` | `pstack:poteto-agent`、`pstack:comment-sicko` |
+| `poteto-agent` 文件中的 `model:` 行 | 这是 Cursor 标识。每次用 `Agent` 启动 `pstack:poteto-agent` 时，按模型表传递 `model` 和 `effort`，避免把该标识发送给 API。 |
 | `readonly: true` | `subagent_type: "Explore"`。此类型仍可使用 `Bash`，所以任务说明还必须写明“不要编辑文件”，结束后检查 `git status`。 |
 | `readonly: false` | `general-purpose`。保留会话的 MCP 服务器。 |
 | `environment: "cloud"` | `isolation: "worktree"`。指定执行者应检出的分支或提交。 |
@@ -36,7 +37,7 @@ pstack 技能使用 Cursor 的名称。在 Claude Code 中，每个会话先读�
 | Cursor | Claude Code |
 | --- | --- |
 | `claude-<family>-<version>-<effort>[-fast]`，例如 `claude-opus-5-5-xhigh` | `model: "opus"` 和 `effort: "xhigh"`。`model` 只接受 `opus`、`sonnet`、`haiku`、`fable`。去掉 `-fast`。 |
-| `grok-*`、`gpt-*` 或其他非 Claude 模型标识 | 省略 `model`，让代理使用会话模型，并说明这一点。 |
+| `gemini-*` 或其他非 Claude 模型标识 | 省略 `model`，让代理使用会话模型，并说明这一点。 |
 | `auto` 或 `inherit-parent` | 省略 `model`。 |
 | `pstack-models.mdc` 规则、`~/.cursor/rules/pstack-models.mdc` | `~/.claude/rules/pstack-models.md`。Claude Code 会在每个新会话中加载它，因此角色配置行已在上下文中。若没有，读取该文件。文件或对应角色行不存在时，使用技能的默认模型标识。 |
 | `<model> <effort>` 格式的角色值，例如 `opus high` | `model: "opus"` 和 `effort: "high"`。 |
@@ -47,7 +48,7 @@ pstack 技能使用 Cursor 的名称。在 Claude Code 中，每个会话先读�
 Claude Code 在每个新会话中加载 `~/.claude/rules/` 下的所有 `.md` 文件，因此 `setup-pstack` 将规则写到那里。遵循技能步骤，并作如下调整：
 
 - 检测。可用模型是 `Agent` 工具 schema 列出的 `model` 值，各自搭配一个 `effort` 值。实际模型写成 `<model> <effort>`，例如 `opus xhigh`。推理强度是最后一个词，因此预算步骤可以按原样执行。
-- 默认值。按上表转换默认模型标识：`claude-opus-5-5-xhigh` 变为 `opus xhigh`，`grok-4.7-xhigh-fast` 变为 `inherit-parent`。
+- 默认映射为 `claude-opus-5-5-xhigh-fast` 对应 `opus xhigh`，`claude-opus-5-5-high-fast` 对应 `opus high`，`claude-fable-5-2-high` 对应 `fable high`，`gemini-4-neon-xhigh` 对应 `inherit-parent`。
 - 写入。将规则写入 `~/.claude/rules/pstack-models.md`，不含 frontmatter。依次写入注释行、`# budget` 行，以及步骤 5 中每个角色各占一行的配置。覆盖整个文件。不得将角色配置写进 `CLAUDE.md` 或 `AGENTS.md`。
 
 <a id="paths"></a>

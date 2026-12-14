@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pstack",
-  "version": "0.15.36",
+  "version": "0.15.51",
   "description": "想做得快，先钻得深。pstack 帮你写更少、质量更高的代码，以严谨的代理工作流让你放心并行。",
   "author": {
     "name": "Lauren Tan"

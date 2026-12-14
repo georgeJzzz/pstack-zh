@@ -22,7 +22,7 @@ disable-model-invocation: true
 
 1. 明确完成判定条件，以及并行团队必须返回的产物或报告。
 2. 选择形式。拆分为独立部分，让 N 个工作者按相同说明竞赛，或混合两者。竞赛或混合形式必须在启动前声明选择规则：`first pass`、`rank all` 或 `best-of`。
-3. 从 `~/.cursor/rules/pstack-models.mdc` 的 `swarm workers` 行选择工作者模型。规则或该行缺失时使用 `grok-4.7-xhigh-fast`。值为 `auto` 或 `inherit-parent` 时省略 `model`，让工作者使用父模型。Task 工具拒绝标识时，使用默认值并说明。默认值也被拒绝时，从错误信息中选择同家族最接近的有效标识。模型竞赛需提前声明各分支模型。按照 **poteto-mode** 技能的子代理部分，为每个子代理选择适合任务的推理级别以及快速或标准速度。
+3. 从 `~/.cursor/rules/pstack-models.mdc` 的 `swarm workers` 行选择工作者模型。规则或该行缺失时使用 `claude-opus-5-5-high-fast`。值为 `auto` 或 `inherit-parent` 时省略 `model`，让工作者使用父模型。Task 工具拒绝标识时，使用默认值并说明。默认值也被拒绝时，从错误信息中选择同家族最接近的有效标识。模型竞赛需提前声明各分支模型。按照 **poteto-mode** 技能的子代理部分，为每个子代理选择适合任务的推理级别。
 4. 工作者需要写入时，分配各自独立的可写输出位置。工作者验证或测量提交时，每份任务说明都要指定确切 SHA。测量说明还要指定方法，包括样本数、单个样本的定义和顺序。工作者在结果中记录 SHA 和方法。
 
 <a id="phase-b-fan-out"></a>

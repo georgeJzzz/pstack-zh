@@ -77,7 +77,7 @@ flowchart TD
 <a id="when-the-night-holds-a-queue-not-a-task"></a>
 ## 夜间需要处理一整个队列时
 
-上述约定将一个任务推进到一个完成条件。有些夜晚需要处理更多工作，例如独立变更队列或整个项目计划。三份操作手册把同样的信任机制扩展到这些场景。
+上述约定将一个任务推进到一个完成条件。有些夜晚需要处理更多工作，例如独立变更队列或整个项目计划。两份操作手册和一个技能把同样的信任机制扩展到这些场景。
 
 [Autopilot-full](../../skills/poteto-mode/playbooks/autopilot-full.md) 将独立 PR 队列推进到合并。每个 PR 由一个负责人代理从构建负责到合并，但负责人不能依据自己的判定合并。新验证代理组成的群组会检查负责人完成代码后的提交头。之后若变基或做小修复，只需一个新验证代理；只有新增行为或大量新差异才会重新召集完整验证群组。只有即将合并的补丁得到无问题结论，才允许合并：
 
@@ -91,16 +91,16 @@ flowchart TD
 /poteto-mode 自动处理这五项变更，但不要合并。我早晨自己合并。
 ```
 
-[Orchestrate](../../skills/poteto-mode/playbooks/orchestrate.md) 适用于超出单个代理寿命的工作：持续多天、包含许多堆叠 PR，由一个常驻协调聊天管理多组子代理。协调者决定每项工作交给谁、检查每个代理的产出，但自己绝不写代码。如果一个代理能在一次会话完成，操作手册会转回上述夜间任务约定：
+跨多个包的迁移等整体项目没有专用手册。`/poteto-mode` 会将大型或跨领域任务交给 [`/figure-it-out`](../../skills/figure-it-out/SKILL.md)，由它为这次工作设计严谨的执行方案。
 
 ```text
-/poteto-mode 编排存储迁移。持续负责，直到每个包都转换并合并。我每天查看两次。
+/poteto-mode 将每个包迁移到新存储。持续负责，直到每个包都转换并合并。我每天查看两次。
 ```
 
 <a id="run-many-projects-in-parallel"></a>
 ## 并行运行多个项目
 
-[Cursor Project](https://cursor.com/blog/projects) 为协调代理提供持久对话。协调者不写代码，只指挥子代理。子代理默认在云端运行，所以合上笔记本后仍会继续。这正是 Orchestrate 操作手册预期的结构。发给协调者的提示词以 `/poteto-mode` 开头，它启动的子代理就会遵循操作手册。
+[Cursor Project](https://cursor.com/blog/projects) 为协调代理提供持久对话。协调者不写代码，只指挥子代理。子代理默认在云端运行，所以合上笔记本后仍会继续。发给协调者的提示词以 `/poteto-mode` 开头，它启动的子代理就会遵循操作手册。每个代理先读 [`worker.md`](../../skills/poteto-mode/worker.md)，遵守启动时的标准，自行处理可逆决策，并创建可供审查的 PR。
 
 以下习惯有帮助：
 

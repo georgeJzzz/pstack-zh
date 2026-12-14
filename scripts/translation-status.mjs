@@ -1,3 +1,4 @@
+import { upstream } from "./upstream.mjs";
 import { createHash } from "node:crypto";
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -8,7 +9,7 @@ import { gzipSync, gunzipSync } from "node:zlib";
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const TRANSLATION = resolve(dirname(SCRIPT), "..");
-const SOURCE = resolve(TRANSLATION, "..");
+const SOURCE = upstream(TRANSLATION);
 const MANIFEST = join(TRANSLATION, "translation-version.json");
 const SNAPSHOT = join(TRANSLATION, "translation-source.json.gz");
 const SCRIPTS = ["scripts/generate-pstack-harness-trees.mjs", "scripts/check-pstack-docs.mjs"];
